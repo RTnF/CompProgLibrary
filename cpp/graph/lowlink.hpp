@@ -10,7 +10,7 @@
  * O(V + E log E) (Lowlink + sort)
  * https://algo-logic.info/articulation-points/
  */
-template <class Cost, class E>
+template<class Cost, class E>
 pair<vector<int>, vector<pair<int, int>>> ListGraph<Cost, E>::lowlink() {
   using P = pair<int, int>;
   vector<bool> visited(n_, false);
@@ -23,8 +23,10 @@ pair<vector<int>, vector<pair<int, int>>> ListGraph<Cost, E>::lowlink() {
     visited[v] = true;
     low[v] = ord[v] = visit_count++;
     bool is_articular = false;
+    // 多重辺の処理
+    bool skipped_parent_edge = false;
     int child_count = 0;
-    for (auto &e : adj[v]) {
+    for (auto &e: adj[v]) {
       if (!visited[e.to]) {
         child_count++;
         self(self, e.to, v);
@@ -35,7 +37,9 @@ pair<vector<int>, vector<pair<int, int>>> ListGraph<Cost, E>::lowlink() {
         if (ord[v] < low[e.to]) {
           bridges.emplace_back(min(v, e.to), max(v, e.to));
         }
-      } else if (e.to != parent) {
+      } else if (e.to == parent && !skipped_parent_edge) {
+        skipped_parent_edge = true;
+      } else {
         low[v] = min(low[v], ord[e.to]);
       }
     }

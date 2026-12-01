@@ -2,7 +2,8 @@
 #include "graph/edge_flow.hpp"
 
 // グラフ(隣接リスト)
-template <class Cost = ll, class E = FlowEdge<Cost>> class FlowGraph {
+template<class Cost = ll, class E = FlowEdge<Cost>>
+class FlowGraph {
   int n_, m_;
   vector<vector<E>> adj;
   vector<int> level, iter;
@@ -15,7 +16,7 @@ template <class Cost = ll, class E = FlowEdge<Cost>> class FlowGraph {
     while (q.size()) {
       int v = q.front();
       q.pop();
-      for (auto &&e : adj[v]) {
+      for (auto &&e: adj[v]) {
         if (e.cap > 0 && level[e.to] == -1) {
           level[e.to] = level[v] + 1;
           q.emplace(e.to);
@@ -46,17 +47,18 @@ template <class Cost = ll, class E = FlowEdge<Cost>> class FlowGraph {
   }
   tuple<vector<Cost>, vector<int>, vector<int>> bellman_ford(int s) {
     vector<Cost> dist(n_, F_MAX);
-    vector<int> pv(n_, 0), pe(n_, 0);
+    vector<int> pv(n_, -1), pe(n_, 0);
     dist[s] = 0;
+    pv[s] = s;
     while (true) {
       bool update = false;
       for (int v = 0; v < n_; v++) {
-        if (dist[v] == F_MAX) {
+        if (pv[v] == -1) {
           continue;
         }
         for (int i = 0; i < (int)adj[v].size(); i++) {
           auto &e = adj[v][i];
-          if (e.cap > 0 && dist[e.to] > dist[v] + e.cost) {
+          if (e.cap > 0 && (pv[e.to] == -1 || dist[e.to] > dist[v] + e.cost)) {
             dist[e.to] = dist[v] + e.cost;
             update = true;
             pv[e.to] = v;
@@ -74,9 +76,9 @@ template <class Cost = ll, class E = FlowEdge<Cost>> class FlowGraph {
 public:
   static const Cost F_MAX;
   // 頂点数 0
-  FlowGraph() : n_(0), m_(0), adj(0) {}
+  FlowGraph(): n_(0), m_(0), adj(0) {}
   // 頂点数 n
-  FlowGraph(int n) : n_(n), m_(0), adj(n) {}
+  FlowGraph(int n): n_(n), m_(0), adj(n) {}
 
   vector<E> &operator[](int i) { return adj[i]; }
 
@@ -86,12 +88,14 @@ public:
     level.emplace_back();
   }
   void add_edge_max_flow(int from, int to, Cost cap) {
-    adj[from].emplace_back(from, to, (int)adj[to].size(), cap);
+    int rev = (int)adj[to].size() + (from == to ? 1 : 0);
+    adj[from].emplace_back(from, to, rev, cap);
     adj[to].emplace_back(to, from, (int)adj[from].size() - 1, 0);
     m_++;
   }
   void add_edge_min_cost_flow(int from, int to, Cost cap, Cost cost) {
-    adj[from].emplace_back(from, to, (int)adj[to].size(), cap, cost);
+    int rev = (int)adj[to].size() + (from == to ? 1 : 0);
+    adj[from].emplace_back(from, to, rev, cap, cost);
     adj[to].emplace_back(to, from, (int)adj[from].size() - 1, 0, -cost);
     m_++;
   }
@@ -114,14 +118,16 @@ public:
   }
 
   // 最小費用流 O(FVE)
-  vector<pair<Cost, Cost>> min_cost_flow_slope(int source, int sink,
-                                               Cost flow_cutoff = F_MAX) {
+  vector<pair<Cost, Cost>> min_cost_flow_slope(int source, int sink, Cost flow_cutoff = F_MAX) {
     vector<pair<Cost, Cost>> result(1, {0, 0});
+    if (flow_cutoff == 0) {
+      return result;
+    }
     Cost flow_total = 0;
     Cost cost_total = 0;
     while (true) {
       auto [dist, pv, pe] = bellman_ford(source);
-      if (dist[sink] == F_MAX) {
+      if (pv[sink] == -1) {
         return result;
       }
       Cost flow = F_MAX;
@@ -145,6 +151,9 @@ public:
     }
   }
   Cost min_cost_flow(int source, int sink, int flow) {
+    if (flow == 0) {
+      return 0;
+    }
     auto slope = min_cost_flow_slope(source, sink, flow);
     int n = slope.size();
     if (slope[n - 1].first < flow) {
@@ -155,18 +164,18 @@ public:
     return (y2 - y1) / (x2 - x1) * (flow - x1) + y1;
   }
 
-  template <class C_, class E_>
+  template<class C_, class E_>
   friend ostream &operator<<(ostream &, const FlowGraph<C_, E_> &);
 };
 
-template <class Cost, class E>
+template<class Cost, class E>
 const Cost FlowGraph<Cost, E>::F_MAX = numeric_limits<Cost>::max() >> 2;
 
-template <class C_, class E_>
+template<class C_, class E_>
 ostream &operator<<(ostream &os, const FlowGraph<C_, E_> &graph) {
   os << "N = " << graph.n_ << ", M = " << graph.m_ << '\n';
-  for (const auto &ev : graph.adj) {
-    for (const auto &e : ev) {
+  for (const auto &ev: graph.adj) {
+    for (const auto &e: ev) {
       os << e << '\n';
     }
   }
