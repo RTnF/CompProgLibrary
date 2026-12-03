@@ -291,6 +291,26 @@ public:
   }
 
   /**
+   * @brief key以下の要素の個数を数える
+   * 
+   * @param key 
+   * @return optional<T> 
+   */
+  size_t count_lower(T key) const {
+    size_t index = root;
+    size_t cnt = 0;
+    while (index != none) {
+      if (key < (*slots)[index].key.value()) {
+        index = (*slots)[index].left;
+      } else {
+        cnt += 1 + subtree_size((*slots)[index].left);
+        index = (*slots)[index].right;
+      }
+    }
+    return cnt;
+  }
+
+  /**
    * @brief key以下で最大の要素を探す
    * 
    * @param key 

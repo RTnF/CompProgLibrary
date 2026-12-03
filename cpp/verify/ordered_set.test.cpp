@@ -25,7 +25,7 @@ int main() {
           cout << ts.get_kth(x - 1) << '\n';
         }
         break;
-      case 3: cout << ts.rank(x).second << '\n'; break;
+      case 3: cout << ts.count_lower(x) << '\n'; break;
       case 4: cout << ts.find_lower(x).value_or(-1) << '\n'; break;
       case 5: cout << ts.find_upper(x).value_or(-1) << '\n'; break;
     }
