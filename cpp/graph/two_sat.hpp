@@ -6,10 +6,11 @@
  */
 class TwoSat {
   vector<bool> answer_;
+  int n_;
   ListGraph<int> g_;
 
 public:
-  explicit TwoSat(int n): g_(2 * n) {}
+  TwoSat(int n): n_(n), g_(2 * n) {}
   /**
    * @brief 条件 (x_i == f) || (x_j == g) を追加する
    *   O(1) amortized
@@ -24,17 +25,19 @@ public:
    */
   optional<vector<bool>> build() {
     vector<vector<int>> groups = g_.scc();
-    int n = g_.size();
     int k = groups.size();
-    vector<int> id(2 * n, 0);
+    vector<int> id(2 * n_, 0);
     for (int c = 0; c < k; c++) {
       int len = groups[c].size();
       for (int t = 0; t < len; t++)
         id[groups[c][t]] = c;
     }
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n_; i++) {
       if (id[2 * i] == id[2 * i + 1])
         return nullopt;
+    }
+    answer_.resize(n_);
+    for (int i = 0; i < n_; i++) {
       answer_[i] = id[2 * i] < id[2 * i + 1];
     }
     return answer_;
