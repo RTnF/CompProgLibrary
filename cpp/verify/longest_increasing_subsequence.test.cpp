@@ -12,6 +12,7 @@ int main() {
   }
   auto ls = lis(a);
   int s = ls.size();
+  cout << s << '\n';
   for (int i = 0; i < s; i++) {
     cout << ls[i][0] << " \n"[i == s - 1];
   }
