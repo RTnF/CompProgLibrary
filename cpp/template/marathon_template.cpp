@@ -21,7 +21,8 @@ using vpii = vector<pii>;
 using vp = vector<pll>;
 using vpdd = vector<pdd>;
 using vpld = vector<pld>;
-template <class T> using pqrev = priority_queue<T, vector<T>, greater<T>>;
+template<class T>
+using pqrev = priority_queue<T, vector<T>, greater<T>>;
 #define rep(i, n) for (int i = 0, i##_end = (n); i < i##_end; i++)
 #define repb(i, n) for (int i = (n) - 1; i >= 0; i--)
 #define repr(i, a, b) for (int i = (a), i##_end = (b); i < i##_end; i++)
@@ -30,53 +31,65 @@ template <class T> using pqrev = priority_queue<T, vector<T>, greater<T>>;
 #define SZ(x) ((int)(x).size())
 constexpr int INF = 1e9;
 constexpr double EPS = 1e-12;
-template <typename S, typename T> inline bool chmax(S &a, const T &b) {
+template<typename S, typename T>
+inline bool chmax(S &a, const T &b) {
   if (a < b) {
     a = b;
     return 1;
   }
   return 0;
 }
-template <typename S, typename T> inline bool chmin(S &a, const T &b) {
+template<typename S, typename T>
+inline bool chmin(S &a, const T &b) {
   if (b < a) {
     a = b;
     return 1;
   }
   return 0;
 }
-template <class T> T max(const vector<T> &x) { return *max_element(ALL(x)); }
-template <class T> T min(const vector<T> &x) { return *min_element(ALL(x)); }
-template <class T> T sum(const vector<T> &x) {
+template<class T>
+T max(const vector<T> &x) {
+  return *max_element(ALL(x));
+}
+template<class T>
+T min(const vector<T> &x) {
+  return *min_element(ALL(x));
+}
+template<class T>
+T sum(const vector<T> &x) {
   return accumulate(ALL(x), T(0));
 }
 namespace in {
-template <typename T> bool print(const T &a) {
-  cout << a;
-  return true;
-}
-template <typename T> bool print(const vector<T> &vec) {
-  for (auto &a : vec) {
+  template<typename T>
+  bool print(const T &a) {
     cout << a;
-    if (&a != &vec.back())
-      cout << ' ';
+    return true;
   }
-  return false;
-}
-template <typename T> bool print(const vector<vector<T>> &vv) {
-  for (auto &v : vv) {
-    for (auto &a : v) {
+  template<typename T>
+  bool print(const vector<T> &vec) {
+    for (auto &a: vec) {
       cout << a;
-      if (&a != &v.back())
+      if (&a != &vec.back())
         cout << ' ';
     }
-    if (&v != &vv.back())
-      cout << '\n';
+    return false;
   }
-  return false;
-}
+  template<typename T>
+  bool print(const vector<vector<T>> &vv) {
+    for (auto &v: vv) {
+      for (auto &a: v) {
+        cout << a;
+        if (&a != &v.back())
+          cout << ' ';
+      }
+      if (&v != &vv.back())
+        cout << '\n';
+    }
+    return false;
+  }
 }; // namespace in
 void print() { cout << '\n'; }
-template <typename Head, typename... Tail>
+template<typename Head, typename... Tail>
 void print(Head &&head, Tail &&...tail) {
   bool f = in::print(head);
   if (sizeof...(tail) != 0) {
@@ -112,7 +125,7 @@ class Xor64 {
   ull s;
 
 public:
-  Xor64(ull s_) : s(s_) {}
+  Xor64(ull s_): s(s_) {}
   // [0, 2**64)
   ull get() {
     ull x = s;
@@ -126,9 +139,7 @@ public:
   // [0, 1)
   double get_double() { return get() / pow(2.0, 64); }
   // [min, max)
-  double get_double(double mi, double ma) {
-    return mi + get_double() * (ma - mi);
-  }
+  double get_double(double mi, double ma) { return mi + get_double() * (ma - mi); }
   // normal
   double get_normal() {
     double x = get_double(), y = get_double();
@@ -136,6 +147,57 @@ public:
   }
 } rnd(720759665484242684ull);
 
-void solve() {}
+void solve() {
+  // 焼きなまし(最大化)
+  /*
+  double temp_start = 100, temp_end = 0.01;
+  double temp = temp_start;
+  double score = 0; // 初期解から
+  double best_score = score;
+  for (int tries = 0;; tries++) {
+    if (tries % 128 == 0) {
+      double progress = timer.progress();
+      if (progress >= 1.0) {
+        break;
+      }
+      temp = temp_start * pow(temp_end / temp_start, progress);
+    }
+    // 遷移確率 exp(delta / temp)
+    double delta_limit = temp * log(1.0 - rnd.get_double());
+    // 近傍計算
+    double delta = score - best_score;
+    if (delta < delta_limit) {
+      continue;
+    }
+    // 更新
+    best_score = score;
+  }
+  */
+  // 焼きなまし(最小化)
+  /*
+  double temp_start = 100, temp_end = 0.01;
+  double temp = temp_start;
+  double score = 1e18; // 初期解から
+  double best_score = score;
+  for (int tries = 0;; tries++) {
+    if (tries % 128 == 0) {
+      double progress = timer.progress();
+      if (progress >= 1.0) {
+        break;
+      }
+      temp = temp_start * pow(temp_end / temp_start, progress);
+    }
+    // 遷移確率 exp(-delta / temp)
+    double delta_limit = -temp * log(1.0 - rnd.get_double());
+    // 近傍計算
+    double delta = score - best_score;
+    if (delta > delta_limit) {
+      continue;
+    }
+    // 更新
+    best_score = score;
+  }
+  */
+}
 
 int main() { solve(); }

@@ -114,6 +114,7 @@ public:
 
 using mint = ModInt<998244353u>;
 using mint17 = ModInt<1000000007u>;
+using vm = vector<mint>;
 
 const int MAX_FAC = 20000003;
 mint fac[MAX_FAC];

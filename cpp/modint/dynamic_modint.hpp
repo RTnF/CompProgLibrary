@@ -158,3 +158,6 @@ DynamicModInt C(int n, int k) {
   assert(k <= n);
   return factorial(n) * factorial_inv(k) * factorial_inv(n - k);
 }
+
+using mint = DynamicModInt;
+using vm = vector<mint>;
