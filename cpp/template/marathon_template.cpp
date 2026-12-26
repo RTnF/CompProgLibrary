@@ -118,6 +118,7 @@ struct Timer {
   int get_remain_s() { return get_remain_ns() / 1000000000; }
   int get_limit_ms() { return threshold / 1000000; }
   bool intime() { return get_ns() <= threshold; }
+  double progress() { return (double)get_ns() / threshold; }
 } timer;
 
 // https://ja.wikipedia.org/wiki/Xorshift
@@ -153,6 +154,7 @@ void solve() {
   double temp_start = 100, temp_end = 0.01;
   double temp = temp_start;
   double score = 0; // 初期解から
+  double current_score = score;
   double best_score = score;
   for (int tries = 0;; tries++) {
     if (tries % 128 == 0) {
@@ -167,10 +169,14 @@ void solve() {
     // 近傍計算
     double delta = score - best_score;
     if (delta < delta_limit) {
+      // 戻す
       continue;
     }
     // 更新
-    best_score = score;
+    current_score = score;
+    if (chmax(best_score, score)) {
+      // bestの状態を更新
+    }
   }
   */
   // 焼きなまし(最小化)
@@ -178,6 +184,7 @@ void solve() {
   double temp_start = 100, temp_end = 0.01;
   double temp = temp_start;
   double score = 1e18; // 初期解から
+  double current_score = score;
   double best_score = score;
   for (int tries = 0;; tries++) {
     if (tries % 128 == 0) {
@@ -192,10 +199,14 @@ void solve() {
     // 近傍計算
     double delta = score - best_score;
     if (delta > delta_limit) {
+      // 戻す
       continue;
     }
     // 更新
-    best_score = score;
+    current_score = score;
+    if (chmin(best_score, score)) {
+      // bestの状態を更新
+    }
   }
   */
 }
